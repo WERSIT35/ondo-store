@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CATEGORIES, IMG, product } from '../data/catalog';
+import { Reveal } from '../ui/reveal';
 import { AddButton } from '../ui/add-button';
 import { Icon } from '../ui/icon';
 import { ProductCard } from '../ui/product-card';
 
 @Component({
   selector: 'page-home',
-  imports: [RouterLink, AddButton, Icon, ProductCard],
+  imports: [RouterLink, AddButton, Icon, ProductCard, Reveal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-  <main class="wrap mt-3 flex flex-col gap-7 md:mt-5">
+  <ui-reveal [urls]="urls"><main class="wrap mt-3 flex flex-col gap-7 md:mt-5">
     <!-- hero -->
     <section aria-label="Studio X1" class="relative h-[640px] overflow-hidden rounded-[30px] border border-line bg-[#050507] md:h-[700px] md:rounded-[36px]">
       <div class="kb absolute inset-0"><img class="photo object-[72%_50%] md:object-[62%_50%]" [src]="img('hero')" alt="Studio X1 headphones floating in dark mist with a lime rim light" fetchpriority="high" width="1344" height="756" /></div>
@@ -142,7 +143,7 @@ import { ProductCard } from '../ui/product-card';
         <span aria-hidden="true" class="absolute inset-0 hidden bg-[linear-gradient(90deg,#131411_0%,rgba(19,20,17,.6)_22%,rgba(19,20,17,0)_50%)] md:block"></span>
       </div>
     </section>
-  </main>`,
+  </main></ui-reveal>`,
 })
 export class HomePage {
   protected img = IMG;
@@ -157,4 +158,6 @@ export class HomePage {
     { ...CATEGORIES[4], sub: 'Dev boards, sensors, kits' },
   ];
   protected landed = ['studio-x1', 'orbit-speaker', 'pulse-watch', 'nano-board'].map((id) => product(id)!);
+  // every photo above the fold and in the grids: decoded first, then revealed together
+  protected urls = [IMG('hero'), IMG('teardown'), IMG('x1-cushion'), IMG('life-commute'), IMG('trade-in'), ...CATEGORIES.map((c) => c.image), ...this.landed.map((p) => p.image)];
 }

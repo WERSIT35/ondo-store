@@ -123,3 +123,20 @@
 @layer components {
   .btn-done { background: rgba(75,214,138,.16); color: var(--color-ok); border-color: rgba(75,214,138,.45); }
 }
+
+/* Loading scene: skeleton shimmer, progress bar and pulse. All stop under reduced motion. */
+@keyframes shimmer { from { background-position: -400px 0; } to { background-position: 400px 0; } }
+@keyframes fillbar { from { width: 0; } to { width: 100%; } }
+@keyframes dotpulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.7); opacity: .55; } }
+.skel {
+  background: linear-gradient(90deg, #141417 0%, #1E1E23 50%, #141417 100%);
+  background-size: 800px 100%;
+  border: 1px solid #232328;
+  animation: shimmer 1.6s linear infinite;
+}
+.bar-fill { width: 0; animation: fillbar 1.2s cubic-bezier(.16, 1, .3, 1) infinite; }
+.dot-pulse { animation: dotpulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .skel, .bar-fill, .dot-pulse { animation: none; }
+  .bar-fill { width: 100%; }
+}

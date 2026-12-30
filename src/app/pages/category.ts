@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, input, signal, un
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CATEGORIES, PRODUCTS, category } from '../data/catalog';
+import { Reveal } from '../ui/reveal';
 import { Icon } from '../ui/icon';
 import { ProductCard } from '../ui/product-card';
 import { NotFoundPage } from './misc';
@@ -10,11 +11,11 @@ type Sort = 'featured' | 'new' | 'low' | 'high';
 
 @Component({
   selector: 'page-category',
-  imports: [RouterLink, NgTemplateOutlet, Icon, ProductCard, NotFoundPage],
+  imports: [RouterLink, NgTemplateOutlet, Icon, ProductCard, NotFoundPage, Reveal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
   @if (cat(); as c) {
-  <main class="wrap mt-4 flex flex-col gap-6">
+  <ui-reveal [urls]="urls()"><main class="wrap mt-4 flex flex-col gap-6">
     <nav aria-label="Breadcrumb" class="text-[13px] text-mut"><a routerLink="/" class="no-underline hover:text-txt">Home</a> <span class="px-1.5 text-dim">/</span> <span class="text-txt">{{ c.name }}</span></nav>
 
     <section class="rise zoom relative h-[220px] overflow-hidden rounded-[28px] border border-line md:h-[300px] md:rounded-[32px]">
@@ -81,7 +82,7 @@ type Sort = 'featured' | 'new' | 'low' | 'high';
         <a routerLink="/c/audio" class="btn btn-light mt-6">Browse audio <ui-icon name="arrow" [size]="16" /></a>
       </div>
     }
-  </main>
+  </main></ui-reveal>
 
   @if (sheet()) {
     <div class="fixed inset-0 z-50 bg-ink/70 lg:hidden" style="animation: fadeIn .2s both" (click)="sheet.set(false)"></div>
@@ -128,6 +129,8 @@ export class CategoryPage {
   readonly slug = input.required<string>();
   protected cat = computed(() => category(this.slug()));
   protected all = computed(() => PRODUCTS.filter((p) => p.category === this.slug()));
+  // this category's banner and product photos
+  protected urls = computed(() => { const c = this.cat(); return c ? [this.banner(), ...PRODUCTS.filter((p) => p.category === c.slug).map((p) => p.image)].filter(Boolean) : []; });
   protected banner = computed(() => (this.slug() === 'audio' ? 'img/hero.jpg' : this.cat()?.image ?? ''));
   protected types = signal<string[]>([]);
   protected maxPrice = signal(0);
